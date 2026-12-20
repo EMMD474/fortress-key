@@ -15,6 +15,11 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
+// Render every page per request so Next.js can stamp the CSP nonce from
+// middleware.ts onto its scripts. A page prerendered at build time would carry
+// no nonce, and the browser would refuse to run it.
+export const dynamic = "force-dynamic";
+
 export const metadata: Metadata = {
   title: "Fortress-Key",
   description: "Secure your digital life with Fortress-Key",
