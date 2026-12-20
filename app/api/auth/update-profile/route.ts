@@ -6,6 +6,7 @@ import { hashVerifier } from "@/lib/server/verifier";
 import { decodeBundle } from "@/lib/server/wire";
 import type { WireCipherBundle } from "@/lib/crypto/wire";
 import type { KdfParams } from "@/lib/crypto/types";
+import { isAcceptableKdfParams } from "@/lib/crypto/kdfPolicy";
 
 // PUT /api/auth/update-profile
 // Updates profile fields, and optionally rotates the master password. A password
@@ -59,6 +60,9 @@ export async function PUT(req: NextRequest) {
       const { salt, kdfParams, authHash, wrappedVaultKey } = passwordChange;
       if (!salt || !kdfParams || !authHash || !wrappedVaultKey) {
         return NextResponse.json({ error: "Incomplete password change" }, { status: 400 });
+      }
+      if (!isAcceptableKdfParams(kdfParams)) {
+        return NextResponse.json({ error: "Unsupported key-derivation settings" }, { status: 400 });
       }
       const vault = decodeBundle(wrappedVaultKey);
       updateData.salt = Buffer.from(salt, "base64");

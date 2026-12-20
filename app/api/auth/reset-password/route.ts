@@ -2,6 +2,7 @@ import prisma from "@/lib/prismaConnect";
 import { NextResponse, NextRequest } from "next/server";
 import { hashVerifier, verifyVerifier, DUMMY_VERIFIER_HASH } from "@/lib/server/verifier";
 import { decodeBundle } from "@/lib/server/wire";
+import { isAcceptableKdfParams } from "@/lib/crypto/kdfPolicy";
 import type { WireRecoveryBody } from "@/lib/crypto/wire";
 
 // POST /api/auth/reset-password
@@ -26,6 +27,10 @@ export async function POST(req: NextRequest) {
 
     if (!email || !recoveryAuthHash || !salt || !kdfParams || !authHash || !wrappedVaultKey) {
       return NextResponse.json({ error: "Missing required fields" }, { status: 400 });
+    }
+
+    if (!isAcceptableKdfParams(kdfParams)) {
+      return NextResponse.json({ error: "Unsupported key-derivation settings" }, { status: 400 });
     }
 
     const existingUser = await prisma.user.findUnique({
