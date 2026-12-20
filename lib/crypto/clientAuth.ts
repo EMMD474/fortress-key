@@ -65,6 +65,7 @@ export async function registerAccount(
     authHash: material.authHash,
     wrappedVaultKey: bundleToWire(material.wrappedVaultKey),
     wrappedRecoveryKey: bundleToWire(material.wrappedRecoveryKey),
+    recoveryAuthHash: material.recoveryAuthHash,
   };
 
   await postJson('/api/auth/register', body);
@@ -138,6 +139,7 @@ export async function recoverAccount(
 
   const body: WireRecoveryBody = {
     email,
+    recoveryAuthHash: recovered.recoveryAuthHash,
     salt: bytesToBase64(recovered.salt),
     kdfParams: recovered.kdfParams,
     authHash: recovered.authHash,

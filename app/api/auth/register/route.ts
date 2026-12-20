@@ -22,6 +22,7 @@ export async function POST(req: NextRequest) {
       authHash,
       wrappedVaultKey,
       wrappedRecoveryKey,
+      recoveryAuthHash,
     } = body;
 
     if (
@@ -32,7 +33,8 @@ export async function POST(req: NextRequest) {
       !kdfParams ||
       !authHash ||
       !wrappedVaultKey ||
-      !wrappedRecoveryKey
+      !wrappedRecoveryKey ||
+      !recoveryAuthHash
     ) {
       return NextResponse.json({ error: "Missing required fields" }, { status: 400 });
     }
@@ -61,6 +63,8 @@ export async function POST(req: NextRequest) {
         wrappedRecoveryKey: recovery.data,
         wrappedRecoveryKeyIv: recovery.iv,
         wrappedRecoveryKeyTag: recovery.tag,
+        // Stored hashed, like the login verifier; checked on recovery.
+        recoveryAuthHash: await hashVerifier(recoveryAuthHash),
       },
     });
 

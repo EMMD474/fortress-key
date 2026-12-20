@@ -26,3 +26,10 @@ export const DEFAULT_KDF_PARAMS: KdfParams = {
  * to encrypt data (docs/ENCRYPTION_DESIGN.md §2, key-separation rule).
  */
 export const AUTH_HKDF_INFO = 'fortress-key/auth-verifier/v1';
+
+/**
+ * HKDF "info" label for the recovery verifier. Recovery must prove knowledge of
+ * the Recovery Key itself; this label keeps that proof independent of the key
+ * that wraps the Vault Key, and of the login verifier.
+ */
+export const RECOVERY_AUTH_HKDF_INFO = 'fortress-key/recovery-verifier/v1';
