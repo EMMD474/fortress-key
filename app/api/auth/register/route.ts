@@ -1,6 +1,6 @@
 import prisma from "@/lib/prismaConnect";
 import { NextRequest, NextResponse } from "next/server";
-import { hashVerifier } from "@/lib/server/verifier";
+import { hashVerifier, isVerifierHex } from "@/lib/server/verifier";
 import { decodeBundle } from "@/lib/server/wire";
 import type { WireSignupBody } from "@/lib/crypto/wire";
 
@@ -37,6 +37,10 @@ export async function POST(req: NextRequest) {
       !recoveryAuthHash
     ) {
       return NextResponse.json({ error: "Missing required fields" }, { status: 400 });
+    }
+
+    if (!isVerifierHex(recoveryAuthHash)) {
+      return NextResponse.json({ error: "Invalid recovery verifier" }, { status: 400 });
     }
 
     const existingUser = await prisma.user.findUnique({ where: { email } });

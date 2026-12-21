@@ -1,6 +1,6 @@
 import prisma from "@/lib/prismaConnect";
 import { NextResponse, NextRequest } from "next/server";
-import { hashVerifier, verifyVerifier, DUMMY_VERIFIER_HASH } from "@/lib/server/verifier";
+import { hashVerifier, verifyVerifier, isVerifierHex, DUMMY_VERIFIER_HASH } from "@/lib/server/verifier";
 import { decodeBundle } from "@/lib/server/wire";
 import type { WireRecoveryBody } from "@/lib/crypto/wire";
 
@@ -24,9 +24,13 @@ export async function POST(req: NextRequest) {
     }
     const { email, recoveryAuthHash, salt, kdfParams, authHash, wrappedVaultKey } = body;
 
-    if (!email || !recoveryAuthHash || !salt || !kdfParams || !authHash || !wrappedVaultKey) {
+    if (!email || !salt || !kdfParams || !authHash || !wrappedVaultKey) {
       return NextResponse.json({ error: "Missing required fields" }, { status: 400 });
     }
+
+    // A missing or malformed proof goes down the same path as a wrong one:
+    // same bcrypt comparison, same answer, and no update.
+    const proof = isVerifierHex(recoveryAuthHash) ? recoveryAuthHash : null;
 
     const existingUser = await prisma.user.findUnique({
       where: { email },
@@ -37,8 +41,8 @@ export async function POST(req: NextRequest) {
     // recovery verifier and a wrong Recovery Key take the same time and give
     // the same answer.
     const storedHash = existingUser?.recoveryAuthHash ?? DUMMY_VERIFIER_HASH;
-    const proofOk = await verifyVerifier(recoveryAuthHash, storedHash);
-    if (!existingUser || !existingUser.recoveryAuthHash || !proofOk) {
+    const proofOk = await verifyVerifier(proof ?? "0".repeat(64), storedHash);
+    if (!proof || !existingUser || !existingUser.recoveryAuthHash || !proofOk) {
       return NextResponse.json(FAILED, { status: 400 });
     }
 

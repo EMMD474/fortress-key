@@ -31,3 +31,12 @@ export const DUMMY_VERIFIER_HASH = bcrypt.hashSync(
   randomBytes(32).toString('hex'),
   COST,
 );
+
+/**
+ * True when `value` is a verifier as the client sends it: 32 bytes as 64
+ * lowercase hex characters (lib/crypto/hkdf.ts). Anything else is malformed
+ * and must never reach bcrypt, which throws on non-strings.
+ */
+export function isVerifierHex(value: unknown): value is string {
+  return typeof value === 'string' && /^[0-9a-f]{64}$/.test(value);
+}
