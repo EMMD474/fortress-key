@@ -2,6 +2,7 @@ import prisma from "@/lib/prismaConnect";
 import { NextRequest, NextResponse } from "next/server";
 import { hashVerifier, isVerifierHex } from "@/lib/server/verifier";
 import { decodeBundle } from "@/lib/server/wire";
+import { isAcceptableKdfParams } from "@/lib/crypto/kdfPolicy";
 import type { WireSignupBody } from "@/lib/crypto/wire";
 
 // POST /api/auth/register
@@ -37,6 +38,10 @@ export async function POST(req: NextRequest) {
       !recoveryAuthHash
     ) {
       return NextResponse.json({ error: "Missing required fields" }, { status: 400 });
+    }
+
+    if (!isAcceptableKdfParams(kdfParams)) {
+      return NextResponse.json({ error: "Unsupported key-derivation settings" }, { status: 400 });
     }
 
     if (!isVerifierHex(recoveryAuthHash)) {
