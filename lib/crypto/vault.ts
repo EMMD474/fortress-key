@@ -1,7 +1,7 @@
 import { DEFAULT_KDF_PARAMS } from './constants';
 import { generateKey, generateSalt } from './random';
 import { deriveMasterKey } from './argon2';
-import { deriveAuthHash } from './hkdf';
+import { deriveAuthHash, deriveRecoveryAuthHash } from './hkdf';
 import { wrapKey, unwrapKey, aesGcmEncrypt, aesGcmDecrypt } from './aesgcm';
 import { utf8ToBytes, bytesToUtf8 } from './encoding';
 import type { CipherBundle, KdfParams } from './types';
@@ -25,6 +25,8 @@ export interface SignupKeyMaterial {
   authHash: string;
   wrappedVaultKey: CipherBundle;
   wrappedRecoveryKey: CipherBundle;
+  /** HKDF of the Recovery Key; the server stores a hash and checks it on recovery. */
+  recoveryAuthHash: string;
   /** Shown to the user exactly once, never sent to the server. */
   recoveryKey: Uint8Array;
 }
@@ -47,8 +49,17 @@ export async function createSignupKeyMaterial(
 
   const wrappedVaultKey = await wrapKey(vaultKey, masterKey);
   const wrappedRecoveryKey = await wrapKey(vaultKey, recoveryKey);
+  const recoveryAuthHash = await deriveRecoveryAuthHash(recoveryKey);
 
-  return { salt, kdfParams, authHash, wrappedVaultKey, wrappedRecoveryKey, recoveryKey };
+  return {
+    salt,
+    kdfParams,
+    authHash,
+    wrappedVaultKey,
+    wrappedRecoveryKey,
+    recoveryAuthHash,
+    recoveryKey,
+  };
 }
 
 /**
@@ -97,16 +108,19 @@ export async function recoverWithRecoveryKey(
   kdfParams: KdfParams;
   authHash: string;
   wrappedVaultKey: CipherBundle;
+  /** Proof for the server that the caller holds the Recovery Key. */
+  recoveryAuthHash: string;
   vaultKey: Uint8Array;
 }> {
   const vaultKey = await unwrapKey(wrappedRecoveryKey, recoveryKey);
+  const recoveryAuthHash = await deriveRecoveryAuthHash(recoveryKey);
 
   const salt = generateSalt();
   const masterKey = await deriveMasterKey(newMasterPassword, salt, kdfParams);
   const authHash = await deriveAuthHash(masterKey);
   const wrappedVaultKey = await wrapKey(vaultKey, masterKey);
 
-  return { salt, kdfParams, authHash, wrappedVaultKey, vaultKey };
+  return { salt, kdfParams, authHash, wrappedVaultKey, recoveryAuthHash, vaultKey };
 }
 
 /**

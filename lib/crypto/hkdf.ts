@@ -1,4 +1,4 @@
-import { AUTH_HKDF_INFO, KEY_BYTES } from './constants';
+import { AUTH_HKDF_INFO, KEY_BYTES, RECOVERY_AUTH_HKDF_INFO } from './constants';
 import { getWebCrypto } from './random';
 import { utf8ToBytes, bytesToHex, asBufferSource } from './encoding';
 
@@ -13,7 +13,10 @@ import { utf8ToBytes, bytesToHex, asBufferSource } from './encoding';
  * The salt is intentionally empty here — domain separation comes from the
  * `info` label, and the Master Key is already a high-entropy Argon2id output.
  */
-export async function deriveAuthHashBytes(masterKey: Uint8Array): Promise<Uint8Array> {
+export async function deriveAuthHashBytes(
+  masterKey: Uint8Array,
+  info: string = AUTH_HKDF_INFO,
+): Promise<Uint8Array> {
   const subtle = getWebCrypto().subtle;
   const baseKey = await subtle.importKey('raw', asBufferSource(masterKey), 'HKDF', false, [
     'deriveBits',
@@ -23,7 +26,7 @@ export async function deriveAuthHashBytes(masterKey: Uint8Array): Promise<Uint8A
       name: 'HKDF',
       hash: 'SHA-256',
       salt: asBufferSource(new Uint8Array(0)),
-      info: asBufferSource(utf8ToBytes(AUTH_HKDF_INFO)),
+      info: asBufferSource(utf8ToBytes(info)),
     },
     baseKey,
     KEY_BYTES * 8,
@@ -38,4 +41,14 @@ export async function deriveAuthHashBytes(masterKey: Uint8Array): Promise<Uint8A
  */
 export async function deriveAuthHash(masterKey: Uint8Array): Promise<string> {
   return bytesToHex(await deriveAuthHashBytes(masterKey));
+}
+
+/**
+ * The recovery verifier as a hex string: HKDF(Recovery Key, recovery label).
+ * Sent at signup (the server stores a bcrypt hash of it) and again when the
+ * user recovers, so the reset endpoint can check that the caller really holds
+ * the Recovery Key. It reveals nothing about the Recovery Key itself.
+ */
+export async function deriveRecoveryAuthHash(recoveryKey: Uint8Array): Promise<string> {
+  return bytesToHex(await deriveAuthHashBytes(recoveryKey, RECOVERY_AUTH_HKDF_INFO));
 }
