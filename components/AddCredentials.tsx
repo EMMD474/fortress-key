@@ -103,18 +103,9 @@ const AddCredentials: React.FC<AddCredentialsProps> = ({ onClose }) => {
 
     setLoading(true);
 
-    const credentialData = {
-      title,
-      username,
-      password,
-      website,
-      category,
-      notes,
-    };
-
     try {
-      // TODO: Replace with actual API endpoint
-      console.log('Saving credential:', credentialData);
+      // TODO: Save through credentialsAPI (encrypts in the browser). Never log
+      // credential fields: the browser console keeps them in plain text.
       
       toast.success(`Credential "${title}" added!`, {
         icon: <CheckCircle className="text-green-500" />,
