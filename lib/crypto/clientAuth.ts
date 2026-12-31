@@ -9,6 +9,7 @@ import { parseRecoveryKey, formatRecoveryKey } from './recoveryKey';
 import { setVaultKey, clearVaultKey } from './vaultSession';
 import { bytesToBase64, base64ToBytes } from './encoding';
 import { bundleToWire, wireToBundle } from './wire';
+import { assertAcceptableKdfParams } from './kdfPolicy';
 import type { WireSaltParams, WireSignupBody, WireRecoveryBody, WireCipherBundle } from './wire';
 
 // Browser-side orchestration of the zero-knowledge auth flows. ALL key
@@ -41,7 +42,10 @@ async function postJson<T>(url: string, body: unknown): Promise<T> {
 async function fetchSaltParams(email: string): Promise<WireSaltParams> {
   const res = await fetch(`/api/auth/salt?email=${encodeURIComponent(email)}`);
   if (!res.ok) throw new Error('Could not load account parameters.');
-  return res.json();
+  const data = (await res.json()) as WireSaltParams;
+  // Never derive a verifier with weak settings chosen by the server.
+  assertAcceptableKdfParams(data.kdfParams);
+  return data;
 }
 
 /**

@@ -12,6 +12,7 @@ export * from './aesgcm';
 export * from './vault';
 export * from './recoveryKey';
 export * from './wire';
+export * from './kdfPolicy';
 
 // Note: `clientAuth` (imports next-auth/react) and `vaultSession` are
 // browser-only — import them directly from their modules, not via this barrel,

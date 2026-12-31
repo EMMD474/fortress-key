@@ -18,6 +18,7 @@ import {
   decryptCredential,
 } from './vault';
 import { formatRecoveryKey, parseRecoveryKey } from './recoveryKey';
+import { isAcceptableKdfParams, assertAcceptableKdfParams } from './kdfPolicy';
 import { bundleToWire, wireToBundle } from './wire';
 import { DEFAULT_KDF_PARAMS, KEY_BYTES, IV_BYTES, TAG_BYTES, SALT_BYTES } from './constants';
 
@@ -244,5 +245,25 @@ describe('Recovery verifier', () => {
       FAST_KDF,
     );
     expect(recovered.recoveryAuthHash).toBe(mat.recoveryAuthHash);
+  });
+});
+
+describe('KDF policy', () => {
+  it('accepts the defaults', () => {
+    expect(isAcceptableKdfParams(DEFAULT_KDF_PARAMS)).toBe(true);
+  });
+
+  it('rejects settings weaker than the floor', () => {
+    expect(isAcceptableKdfParams({ ...DEFAULT_KDF_PARAMS, memoryKiB: 8 })).toBe(false);
+    expect(isAcceptableKdfParams({ ...DEFAULT_KDF_PARAMS, iterations: 1 })).toBe(false);
+    expect(() => assertAcceptableKdfParams(FAST_KDF)).toThrow();
+  });
+
+  it('rejects absurd, malformed or unknown-version settings', () => {
+    expect(isAcceptableKdfParams({ ...DEFAULT_KDF_PARAMS, memoryKiB: 64 * 1024 * 1024 })).toBe(false);
+    expect(isAcceptableKdfParams({ ...DEFAULT_KDF_PARAMS, iterations: 3.5 })).toBe(false);
+    expect(isAcceptableKdfParams({ ...DEFAULT_KDF_PARAMS, version: 2 })).toBe(false);
+    expect(isAcceptableKdfParams(null)).toBe(false);
+    expect(isAcceptableKdfParams({ memoryKiB: '65536', iterations: 3, parallelism: 1, version: 1 })).toBe(false);
   });
 });
