@@ -32,6 +32,11 @@ model User {
   wrappedRecoveryKey    Bytes
   wrappedRecoveryKeyIv  Bytes
   wrappedRecoveryKeyTag Bytes
+  // bcrypt(HKDF(Recovery Key, "recovery-verifier")). Checked on recovery so an
+  // email alone can't overwrite the account's key material. Null for accounts
+  // created before this column existed: those can't use recovery until they
+  // sign in and re-enrol (fail closed).
+  recoveryAuthHash      String?
 
   createdAt      DateTime     @default(now())
   updatedAt      DateTime     @default(now())

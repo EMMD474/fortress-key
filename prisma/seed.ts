@@ -37,6 +37,7 @@ async function main() {
         wrappedRecoveryKey: Buffer.from(material.wrappedRecoveryKey.ciphertext),
         wrappedRecoveryKeyIv: Buffer.from(material.wrappedRecoveryKey.iv),
         wrappedRecoveryKeyTag: Buffer.from(material.wrappedRecoveryKey.tag),
+        recoveryAuthHash: await hashVerifier(material.recoveryAuthHash),
       },
     })
 

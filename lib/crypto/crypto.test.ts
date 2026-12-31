@@ -6,7 +6,7 @@ import {
   unwrapKey,
 } from './aesgcm';
 import { deriveMasterKey } from './argon2';
-import { deriveAuthHashBytes } from './hkdf';
+import { deriveAuthHashBytes, deriveAuthHash, deriveRecoveryAuthHash } from './hkdf';
 import { generateKey, generateSalt, generateIv, randomBytes } from './random';
 import { utf8ToBytes, bytesToUtf8, bytesEqual } from './encoding';
 import {
@@ -220,5 +220,29 @@ describe('Wire (de)serialization', () => {
     expect(bytesEqual(restored.ciphertext, bundle.ciphertext)).toBe(true);
     expect(bytesEqual(restored.iv, bundle.iv)).toBe(true);
     expect(bytesEqual(restored.tag, bundle.tag)).toBe(true);
+  });
+});
+
+describe('Recovery verifier', () => {
+  it('is stable for the same Recovery Key and differs between keys', async () => {
+    const rk = generateKey();
+    expect(await deriveRecoveryAuthHash(rk)).toBe(await deriveRecoveryAuthHash(rk));
+    expect(await deriveRecoveryAuthHash(rk)).not.toBe(await deriveRecoveryAuthHash(generateKey()));
+  });
+
+  it('is independent of the login verifier derived from the same bytes', async () => {
+    const key = generateKey();
+    expect(await deriveRecoveryAuthHash(key)).not.toBe(await deriveAuthHash(key));
+  });
+
+  it('signup and recovery produce the same recovery verifier', async () => {
+    const mat = await createSignupKeyMaterial('pw', FAST_KDF);
+    const recovered = await recoverWithRecoveryKey(
+      mat.recoveryKey,
+      mat.wrappedRecoveryKey,
+      'new-pw',
+      FAST_KDF,
+    );
+    expect(recovered.recoveryAuthHash).toBe(mat.recoveryAuthHash);
   });
 });

@@ -45,11 +45,13 @@ export interface WireSignupBody {
   authHash: string; // hex verifier
   wrappedVaultKey: WireCipherBundle;
   wrappedRecoveryKey: WireCipherBundle;
+  recoveryAuthHash: string; // hex verifier derived from the Recovery Key
 }
 
 /** Body sent to the recovery (reset-password) endpoint after re-wrapping. */
 export interface WireRecoveryBody {
   email: string;
+  recoveryAuthHash: string; // proves the caller holds the Recovery Key
   salt: string; // base64
   kdfParams: KdfParams;
   authHash: string; // hex verifier
