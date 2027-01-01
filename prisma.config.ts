@@ -14,7 +14,6 @@ export default defineConfig({
 
   migrations: {
     path: path.join("db", "migrations"),
-    seed: "tsx prisma/seed.ts",
   },
 
   views: {
