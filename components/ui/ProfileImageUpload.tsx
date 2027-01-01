@@ -1,5 +1,5 @@
 "use client";
-import { CldUploadButton } from "next-cloudinary";
+import { CldUploadButton, type CloudinaryUploadWidgetResults } from "next-cloudinary";
 import { useState } from "react";
 
 export default function ProfileImageUpload({ userId }: { userId: string }) {
@@ -17,7 +17,8 @@ export default function ProfileImageUpload({ userId }: { userId: string }) {
 
       <CldUploadButton
         uploadPreset="your_unsigned_preset"
-        onUpload={(result: any) => {
+        onUpload={(result: CloudinaryUploadWidgetResults) => {
+          if (!result.info || typeof result.info === "string") return;
           const url = result.info.secure_url;
           setImageUrl(url);
 

@@ -357,7 +357,7 @@ const Vault: React.FC = () => {
   };
 
   const filteredCredentials = useMemo(() => {
-    let filtered = credentials.filter(credential => {
+    const filtered = credentials.filter(credential => {
       const matchesSearch = credential.label.toLowerCase().includes(searchTerm.toLowerCase()) ||
                           credential.username.toLowerCase().includes(searchTerm.toLowerCase()) ||
                           (credential.website && credential.website.toLowerCase().includes(searchTerm.toLowerCase()));

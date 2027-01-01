@@ -119,9 +119,9 @@ const AddCredentials: React.FC<AddCredentialsProps> = ({ onClose }) => {
       setCategory('');
       setNotes('');
       onClose();
-    } catch (err: any) {
+    } catch (err) {
       console.error("Error creating credential:", err);
-      toast.error(err?.message || "Failed to add credential", {
+      toast.error((err instanceof Error && err.message) || "Failed to add credential", {
         icon: <XCircle className="text-red-500" />,
       });
     } finally {
@@ -141,7 +141,7 @@ const AddCredentials: React.FC<AddCredentialsProps> = ({ onClose }) => {
 
       {/* Scrollable Content */}
       <div className="flex-1 overflow-y-auto p-6">
-        <form onSubmit={handleSubmit} className="space-y-5">
+        <form id="add-credential-form" onSubmit={handleSubmit} className="space-y-5">
           {/* Basic Info Section */}
           <div className="space-y-4">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -344,7 +344,8 @@ const AddCredentials: React.FC<AddCredentialsProps> = ({ onClose }) => {
             Cancel
           </button>
           <button
-            onClick={handleSubmit}
+            type="submit"
+            form="add-credential-form"
             disabled={loading || !title || !password}
             className="flex-1 bg-gradient-to-r from-blue-600 to-blue-500 hover:from-blue-500 hover:to-blue-400 disabled:from-gray-700 disabled:to-gray-700 disabled:text-gray-500 text-white py-3 rounded-lg font-medium transition-all shadow-lg shadow-blue-500/20 disabled:shadow-none"
           >

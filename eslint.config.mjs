@@ -18,6 +18,8 @@ const eslintConfig = [
       "out/**",
       "build/**",
       "next-env.d.ts",
+      // Design scratch files (HTML mockups, an old home page draft), not app code.
+      "test/**",
     ],
   },
 ];
