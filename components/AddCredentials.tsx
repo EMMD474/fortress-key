@@ -91,7 +91,9 @@ const AddCredentials: React.FC<AddCredentialsProps> = ({ onClose }) => {
     }
   };
 
-  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
+  // Called from the form (onSubmit) and from the footer Save button, which
+  // sits outside the form, so it takes any event.
+  const handleSubmit = async (event: React.SyntheticEvent) => {
     event.preventDefault();
     
     if (!title || !password) {
@@ -141,7 +143,7 @@ const AddCredentials: React.FC<AddCredentialsProps> = ({ onClose }) => {
 
       {/* Scrollable Content */}
       <div className="flex-1 overflow-y-auto p-6">
-        <form id="add-credential-form" onSubmit={handleSubmit} className="space-y-5">
+        <form onSubmit={handleSubmit} className="space-y-5">
           {/* Basic Info Section */}
           <div className="space-y-4">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -344,8 +346,8 @@ const AddCredentials: React.FC<AddCredentialsProps> = ({ onClose }) => {
             Cancel
           </button>
           <button
-            type="submit"
-            form="add-credential-form"
+            type="button"
+            onClick={handleSubmit}
             disabled={loading || !title || !password}
             className="flex-1 bg-gradient-to-r from-blue-600 to-blue-500 hover:from-blue-500 hover:to-blue-400 disabled:from-gray-700 disabled:to-gray-700 disabled:text-gray-500 text-white py-3 rounded-lg font-medium transition-all shadow-lg shadow-blue-500/20 disabled:shadow-none"
           >
