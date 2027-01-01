@@ -112,8 +112,8 @@ const Settings = () => {
       });
       toast.success("Settings saved");
       setForm((f) => ({ ...f, currentPassword: "", newPassword: "", confirmPassword: "" }));
-    } catch (err: any) {
-      toast.error(err?.message || "Failed to save settings");
+    } catch (err) {
+      toast.error((err instanceof Error && err.message) || "Failed to save settings");
     } finally {
       setSubmitting(false);
     }

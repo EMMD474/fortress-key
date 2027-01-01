@@ -13,7 +13,7 @@ interface SendEmailOptions {
 
 interface SendEmailResult {
   ok: boolean;
-  data?: any;
+  data?: unknown;
   error?: Error;
 }
 

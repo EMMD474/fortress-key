@@ -173,7 +173,7 @@ const LoginPage = () => {
 
               {/* Sign Up Link */}
               <div className="mt-4 text-center text-sm text-gray-600 dark:text-gray-400">
-                Don't have an account?{" "}
+                Don&apos;t have an account?{" "}
                 <Link
                   href="/auth/register"
                   className="font-medium text-indigo-600 dark:text-indigo-400 dark:hover:text-indigo-300 hover:text-indigo-500 transition-colors"
@@ -333,7 +333,7 @@ const LoginPage = () => {
                   </button>
 
                   <div className="mt-2 text-center text-sm text-gray-600 dark:text-gray-400">
-                    Don't have an account?{" "}
+                    Don&apos;t have an account?{" "}
                     <Link
                       href="/auth/register"
                       className="font-medium text-indigo-600 dark:text-indigo-400 dark:hover:text-indigo-300 hover:text-indigo-500 transition-colors"

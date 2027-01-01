@@ -91,7 +91,9 @@ const AddCredentials: React.FC<AddCredentialsProps> = ({ onClose }) => {
     }
   };
 
-  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
+  // Called from the form (onSubmit) and from the footer Save button, which
+  // sits outside the form, so it takes any event.
+  const handleSubmit = async (event: React.SyntheticEvent) => {
     event.preventDefault();
     
     if (!title || !password) {
@@ -119,9 +121,9 @@ const AddCredentials: React.FC<AddCredentialsProps> = ({ onClose }) => {
       setCategory('');
       setNotes('');
       onClose();
-    } catch (err: any) {
+    } catch (err) {
       console.error("Error creating credential:", err);
-      toast.error(err?.message || "Failed to add credential", {
+      toast.error((err instanceof Error && err.message) || "Failed to add credential", {
         icon: <XCircle className="text-red-500" />,
       });
     } finally {
@@ -344,6 +346,7 @@ const AddCredentials: React.FC<AddCredentialsProps> = ({ onClose }) => {
             Cancel
           </button>
           <button
+            type="button"
             onClick={handleSubmit}
             disabled={loading || !title || !password}
             className="flex-1 bg-gradient-to-r from-blue-600 to-blue-500 hover:from-blue-500 hover:to-blue-400 disabled:from-gray-700 disabled:to-gray-700 disabled:text-gray-500 text-white py-3 rounded-lg font-medium transition-all shadow-lg shadow-blue-500/20 disabled:shadow-none"

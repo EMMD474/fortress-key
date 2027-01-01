@@ -187,9 +187,9 @@ const Dashboard = () => {
         </h2>
 
         <div className="text-gray-500 text-responsive-sm space-y-2 sm:space-y-3 xl:space-y-4">
-          <p>No activity yet. Once you add or modify passwords, they'll appear here.</p>
+          <p>No activity yet. Once you add or modify passwords, they&apos;ll appear here.</p>
           <p className="text-gray-600 italic">
-            Example: "You updated your Gmail password 3 days ago."
+            Example: &ldquo;You updated your Gmail password 3 days ago.&rdquo;
           </p>
         </div>
       </section>

@@ -23,8 +23,4 @@ export default defineConfig({
   typedSql: {
     path: path.join("db", "queries"),
   },
-
-  seed: {
-    run: "tsx prisma/seed.ts",
-  },
-} as any);
+});

@@ -58,7 +58,7 @@ const RecoveryKeyDisplay = ({ recoveryKey, onConfirmed }: Props) => {
           Save your Recovery Key
         </h2>
         <p className="mt-2 text-sm text-gray-600 dark:text-gray-400">
-          This is shown <span className="font-semibold">only once</span>. It's the
+          This is shown <span className="font-semibold">only once</span>. It&apos;s the
           only way back into your vault if you forget your master password.
         </p>
       </div>

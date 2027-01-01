@@ -103,10 +103,10 @@ const Profile = () => {
         newPassword: "",
         confirmPassword: "",
       }));
-    } catch (error: any) {
+    } catch (error) {
       console.error("Profile update error:", error);
       setMessage(
-        error.message || "Failed to update profile. Please try again."
+        (error instanceof Error && error.message) || "Failed to update profile. Please try again."
       );
     } finally {
       setIsLoading(false);
